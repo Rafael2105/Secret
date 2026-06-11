@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secret</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink-light:#FCE4EC;
+    --pink:#F8BBD0;
+    --white:#FFFFFF;
+    --cream:#FFF8F0;
+    --text:#7a4a55;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,var(--pink-light),var(--cream),var(--white));
+    color:var(--text);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  h1,h2,h3{font-family:'Playfair Display',serif;}
+
+  #intro{
+    position:fixed;inset:0;
+    background:#0a0508;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:9999;
+    transition:opacity 1.5s ease, visibility 1.5s ease;
+  }
+  #intro.hide{opacity:0;visibility:hidden;}
+  #intro h1{
+    color:#fff;
+    font-size:2.2rem;
+    text-align:center;
+    opacity:0;
+    animation:introFade 2s ease forwards;
+    text-shadow:0 0 20px rgba(248,187,208,0.7);
+    padding:0 20px;
+  }
+  @keyframes introFade{
+    0%{opacity:0; transform:scale(0.9);}
+    30%{opacity:1; transform:scale(1);}
+    80%{opacity:1;}
+    100%{opacity:0;}
+  }
+
+  #loading{
+    position:fixed;inset:0;
+    background:var(--cream);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:9998;
+    transition:opacity 1s ease, visibility 1s ease;
+  }
+  #loading.hide{opacity:0;visibility:hidden;}
+  .loader-heart{
+    font-size:3rem;
+    animation:pulse 1.2s infinite ease-in-out;
+    color:var(--pink);
+  }
+  #loading p{margin-top:15px;font-size:0.95rem;letter-spacing:2px;}
+  @keyframes pulse{
+    0%,100%{transform:scale(1);opacity:0.7;}
+    50%{transform:scale(1.25);opacity:1;}
+  }
+
+  #openHeartOverlay{
+    position:fixed;inset:0;
+    background:rgba(252,228,236,0.97);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:9997;
+    text-align:center;
+    transition:opacity 1.2s ease, visibility 1.2s ease;
+  }
+  #openHeartOverlay.hide{opacity:0;visibility:hidden;}
+  #openHeartOverlay h2{
+    font-size:1.8rem;margin-bottom:25px;
+    text-shadow:0 0 15px rgba(248,187,208,0.8);
+  }
+  #openBtn{
+    font-family:'Poppins',sans-serif;
+    background:rgba(255,255,255,0.5);
+    border:1px solid var(--pink);
+    backdrop-filter:blur(10px);
+    color:var(--text);
+    padding:14px 36px;
+    border-radius:50px;
+    font-size:1rem;
+    cursor:pointer;
+    box-shadow:0 4px 20px rgba(248,187,208,0.5);
+    transition:all 0.3s ease;
+    letter-spacing:1px;
+  }
+  #openBtn:hover{
+    background:var(--pink);
+    color:#fff;
+    transform:translateY(-3px);
+    box-shadow:0 8px 25px rgba(248,187,208,0.7);
+  }
+
+  #mainContent{
+    opacity:0;
+    transform:scale(0.97);
+    transition:opacity 2s ease, transform 2s ease;
+  }
+  #mainContent.show{
+    opacity:1;
+    transform:scale(1);
+  }
+
+  .petal{
+    position:fixed;
+    top:-10px;
+    pointer-events:none;
+    z-index:5;
+    user-select:none;
+  }
+  .heart-float{
+    position:fixed;
+    bottom:-10px;
+    pointer-events:none;
+    z-index:5;
+    color:var(--pink);
+    user-select:none;
+    opacity:0.8;
+  }
+
+  .hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+    padding:20px;
+    position:relative;
+    z-index:2;
+  }
+  .hero h1{
+    font-size:3.2rem;
+    color:#d46a85;
+    text-shadow:0 0 25px rgba(248,187,208,0.8);
+    opacity:0;
+    animation:fadeInUp 1.8s ease forwards;
+    animation-delay:0.3s;
+  }
+  .hero p{
+    margin-top:18px;
+    font-size:1.1rem;
+    font-weight:300;
+    opacity:0;
+    animation:fadeInUp 1.8s ease forwards;
+    animation-delay:0.8s;
+  }
+  @keyframes fadeInUp{
+    from{opacity:0; transform:translateY(25px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  section{
+    padding:60px 20px;
+    position:relative;
+    z-index:2;
+  }
+  .section-title{
+    text-align:center;
+    font-size:2rem;
+    margin-bottom:40px;
+    color:#d46a85;
+  }
+
+  .glass{
+    background:rgba(255,255,255,0.4);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,0.5);
+    border-radius:24px;
+    box-shadow:0 8px 32px rgba(248,187,208,0.35);
+  }
+
+  .slider-container{
+    max-width:600px;
+    margin:0 auto;
+    padding:25px;
+  }
+  .slider{
+    position:relative;
+    width:100%;
+    aspect-ratio:4/5;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(248,187,208,0.5);
+  }
+  .slide{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    transition:opacity 1.2s ease;
+    pointer-events:none;
+  }
+  .slide.active{opacity:1; pointer-events:auto;}
+  .slide img{
+    width:100%;height:100%;object-fit:cover;
+    border-radius:20px;
+    cursor:pointer;
+    transition:transform 0.3s ease;
+  }
+  .slide img:hover{transform:scale(1.02);}
+  .caption{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    padding:18px 16px 14px;
+    background:linear-gradient(to top, rgba(0,0,0,0.55), transparent);
+    color:#fff;
+    font-size:0.95rem;
+    text-align:center;
+    border-radius:0 0 20px 20px;
+    pointer-events:none;
+  }
+  .slider-controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:25px;
+    margin-top:20px;
+  }
+  .slider-controls button{
+    background:rgba(255,255,255,0.6);
+    border:none;
+    width:42px;height:42px;
+    border-radius:50%;
+    font-size:1.1rem;
+    cursor:pointer;
+    color:var(--text);
+    box-shadow:0 4px 15px rgba(248,187,208,0.4);
+    transition:all 0.3s ease;
+  }
+  .slider-controls button:hover{
+    background:var(--pink);
+    color:#fff;
+    transform:scale(1.1);
+  }
+  .dots{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  .dot{
+    width:10px;height:10px;
+    border-radius:50%;
+    background:rgba(248,187,208,0.5);
+    cursor:pointer;
+    transition:all 0.3s ease;
+  }
+  .dot.active{
+    background:var(--pink);
+    transform:scale(1.3);
+  }
+
+  #lightbox{
+    position:fixed;inset:0;
+    background:rgba(20,10,15,0.85);
+    backdrop-filter:blur(6px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    z-index:9990;
+    opacity:0;visibility:hidden;
+    transition:opacity 0.4s ease, visibility 0.4s ease;
+    padding:20px;
+  }
+  #lightbox.active{opacity:1;visibility:visible;}
+  #lightbox img{
+    max-width:90vw;
+    max-height:80vh;
+    border-radius:16px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.5);
+    transform:scale(0.9);
+    transition:transform 0.4s ease;
+  }
+  #lightbox.active img{transform:scale(1);}
+  #lightbox .caption{
+    position:static;
+    background:none;
+    color:#fff;
+    margin-top:18px;
+    font-size:1.05rem;
+    border-radius:0;
+  }
+  #lightbox-close{
+    position:absolute;
+    top:25px;right:25px;
+    width:42px;height:42px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.15);
+    border:1px solid rgba(255,255,255,0.4);
+    color:#fff;
+    font-size:1.3rem;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:all 0.3s ease;
+  }
+  #lightbox-close:hover{
+    background:var(--pink);
+    transform:rotate(90deg);
+  }
+
+  .quote-box{
+    max-width:650px;
+    margin:0 auto;
+    padding:40px;
+    text-align:center;
+    min-height:140px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .quote-text{
+    font-family:'Playfair Display',serif;
+    font-size:1.4rem;
+    font-style:italic;
+    opacity:0;
+    transition:opacity 1s ease;
+    line-height:1.7;
+  }
+  .quote-text.active{opacity:1;}
+
+  .music-btn{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    z-index:50;
+    width:58px;height:58px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.5);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.6);
+    box-shadow:0 6px 20px rgba(248,187,208,0.5);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:1.4rem;
+    color:var(--text);
+    transition:all 0.3s ease;
+  }
+  .music-btn:hover{
+    transform:scale(1.1);
+    background:var(--pink);
+    color:#fff;
+  }
+  .music-btn.playing{
+    animation:spin 4s linear infinite;
+  }
+  @keyframes spin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+  }
+
+  footer{
+    text-align:center;
+    padding:40px 20px;
+    font-size:0.85rem;
+    opacity:0.7;
+    position:relative;
+    z-index:2;
+  }
+
+  @media(max-width:600px){
+    .hero h1{font-size:2.2rem;}
+    .hero p{font-size:1rem;}
+    .quote-text{font-size:1.1rem;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="loader-heart">❤</div>
+  <p>LOADING...</p>
+</div>
+
+<div id="intro">
+  <h1>For Someone Special ❤️</h1>
+</div>
+
+<div id="openHeartOverlay" class="hide">
+  <h2>A little something made just for you...</h2>
+  <button id="openBtn">Open letter 💌</button>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="musicbg.mp3" type="audio/mpeg">
+</audio>
+
+<div id="mainContent">
+
+  <section class="hero">
+    <h1>To The One I Love 🌸</h1>
+    <p>Setiap detik bersamamu adalah kenangan yang ingin kusimpan selamanya.</p>
+  </section>
+
+  <section>
+    <h2 class="section-title">Our Beautiful Moments</h2>
+    <div class="slider-container glass">
+      <div class="slider" id="slider">
+        <!-- ============================================
+             TAMBAH / EDIT FOTO + CAPTION DI SINI
+             Copy 1 blok <div class="slide">...</div> untuk
+             nambah foto baru, lalu ganti src & caption-nya.
+             Slide pertama wajib punya class "active".
+             ============================================ -->
+        <div class="slide active">
+          <img src="photo1.jpg" alt="moment 1">
+          <div class="caption">Kadang senyumanmu membuat hariku lebih baik</div>
+        </div>
+        <div class="slide">
+          <img src="photo2.jpg" alt="moment 2">
+          <div class="caption">Aku tidak tau apakah perasaanku akan terbalas, tetapi aku tau perasaan ini tumbuh dengan tulus</div>
+        </div>
+        <div class="slide">
+          <img src="photo3.jpg" alt="moment 3">
+          <div class="caption">Tanpa sadar aku mulai menyukaimu</div>
+        </div>
+        <div class="slide">
+          <img src="photo4.jpg" alt="moment 4">
+          <div class="caption">Di mataku kamu begitu istimewa</div>
+        </div>
+        <div class="slide">
+          <img src="photo5.jpg" alt="moment 5">
+          <div class="caption">Diantara banyaknya orang aku tetap memilih kamu</div>
+        </div>
+        <div class="slide">
+          <img src="photo6.jpg" alt="moment 6">
+          <div class="caption">Aku harap kamu akan memilihku diantara banyaknya orang yg menyukaimu juga</div>
+        </div>
+        <!-- ============================================ -->
+      </div>
+      <div class="slider-controls">
+        <button id="prevBtn">&#10094;</button>
+        <div class="dots" id="dots"></div>
+        <button id="nextBtn">&#10095;</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">Bible verse and words from my heart</h2>
+    <div class="quote-box glass">
+      <p class="quote-text active" id="quoteText">"Cinta sejati bukan tentang menjadi sempurna, tapi saling melengkapi setiap kekurangan."</p>
+    </div>
+  </section>
+
+  <footer>
+    Claevardo made this with ❤️ for you. <br>
+  </footer>
+</div>
+
+<div id="lightbox">
+  <button id="lightbox-close">&times;</button>
+  <img id="lightbox-img" src="" alt="">
+  <div class="caption" id="lightbox-caption"></div>
+</div>
+
+<button class="music-btn" id="musicBtn">🎵</button>
+
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loading').classList.add('hide');
+  }, 1000);
+
+  setTimeout(() => {
+    document.getElementById('intro').classList.add('hide');
+    document.getElementById('openHeartOverlay').classList.remove('hide');
+  }, 3500);
+});
+
+document.getElementById('openBtn').addEventListener('click', () => {
+  document.getElementById('openHeartOverlay').classList.add('hide');
+  const main = document.getElementById('mainContent');
+  main.classList.add('show');
+
+  const music = document.getElementById('bgMusic');
+  music.play().catch(()=>{});
+  document.getElementById('musicBtn').classList.add('playing');
+});
+
+const musicBtn = document.getElementById('musicBtn');
+const bgMusic = document.getElementById('bgMusic');
+musicBtn.addEventListener('click', () => {
+  if(bgMusic.paused){
+    bgMusic.play().catch(()=>{});
+    musicBtn.classList.add('playing');
+    musicBtn.textContent = '🎵';
+  } else {
+    bgMusic.pause();
+    musicBtn.classList.remove('playing');
+    musicBtn.textContent = '🎶';
+  }
+});
+
+const slides = document.querySelectorAll('.slide');
+const dotsContainer = document.getElementById('dots');
+let currentSlide = 0;
+let sliderInterval;
+
+slides.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.classList.add('dot');
+  if(i===0) dot.classList.add('active');
+  dot.addEventListener('click', () => goToSlide(i));
+  dotsContainer.appendChild(dot);
+});
+const dots = document.querySelectorAll('.dot');
+
+function showSlide(index){
+  slides.forEach(s => s.classList.remove('active'));
+  dots.forEach(d => d.classList.remove('active'));
+  slides[index].classList.add('active');
+  dots[index].classList.add('active');
+  currentSlide = index;
+}
+function nextSlide(){ showSlide((currentSlide + 1) % slides.length); }
+function prevSlide(){ showSlide((currentSlide - 1 + slides.length) % slides.length); }
+function goToSlide(i){ showSlide(i); resetInterval(); }
+function resetInterval(){
+  clearInterval(sliderInterval);
+  sliderInterval = setInterval(nextSlide, 4000);
+}
+document.getElementById('nextBtn').addEventListener('click', () => { nextSlide(); resetInterval(); });
+document.getElementById('prevBtn').addEventListener('click', () => { prevSlide(); resetInterval(); });
+resetInterval();
+
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const lightboxClose = document.getElementById('lightbox-close');
+
+document.querySelectorAll('.slide img').forEach(img => {
+  img.addEventListener('click', () => {
+    lightboxImg.src = img.src;
+    const cap = img.nextElementSibling;
+    lightboxCaption.textContent = cap ? cap.textContent : '';
+    lightbox.classList.add('active');
+  });
+});
+lightboxClose.addEventListener('click', () => lightbox.classList.remove('active'));
+lightbox.addEventListener('click', (e) => {
+  if(e.target === lightbox) lightbox.classList.remove('active');
+});
+
+const quotes = [
+  "Kidung Agung 4:7 (TB)  Engkau cantik sekali, manisku, tak ada cacat cela padamu.",
+  "Pengkhotbah 4:9 (TB)  Berdua lebih baik dari pada seorang diri, karena mereka menerima upah yang baik dalam jerih payah mereka.",
+  "1 Korintus 13:4 (TB)  Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Ia tidak memegahkan diri dan tidak sombong. ",
+  "Setiap senyummu adalah alasan terindah untuk hari-hariku.",
+  "Di antara semua takdir, aku bersyukur takdir mempertemukanku denganmu."
+];
+let quoteIndex = 0;
+const quoteEl = document.getElementById('quoteText');
+setInterval(() => {
+  quoteEl.classList.remove('active');
+  setTimeout(() => {
+    quoteIndex = (quoteIndex + 1) % quotes.length;
+    quoteEl.textContent = `"${quotes[quoteIndex]}"`;
+    quoteEl.classList.add('active');
+  }, 600);
+}, 4500);
+
+function createPetal(){
+  const petal = document.createElement('div');
+  petal.classList.add('petal');
+  petal.innerHTML = '🌸';
+  const size = Math.random() * 16 + 10;
+  petal.style.fontSize = size + 'px';
+  petal.style.left = Math.random() * 100 + 'vw';
+  const duration = Math.random() * 6 + 6;
+  const sway = Math.random() * 100 - 50;
+  petal.style.setProperty('--sway', sway + 'px');
+  petal.style.animation = `fall ${duration}s linear forwards`;
+  document.body.appendChild(petal);
+  setTimeout(() => petal.remove(), duration * 1000);
+}
+const styleSheet = document.createElement('style');
+styleSheet.textContent = `
+@keyframes fall{
+  0%{ transform: translate(0,-10px) rotate(0deg); opacity:0.9; }
+  100%{ transform: translate(var(--sway), 110vh) rotate(360deg); opacity:0.3; }
+}
+@keyframes floatUp{
+  0%{ transform: translateY(0) scale(1); opacity:0.8; }
+  100%{ transform: translateY(-110vh) scale(1.2); opacity:0; }
+}`;
+document.head.appendChild(styleSheet);
+setInterval(createPetal, 600);
+
+function createHeart(){
+  const heart = document.createElement('div');
+  heart.classList.add('heart-float');
+  heart.innerHTML = '💗';
+  const size = Math.random() * 14 + 12;
+  heart.style.fontSize = size + 'px';
+  heart.style.left = Math.random() * 100 + 'vw';
+  const duration = Math.random() * 5 + 5;
+  heart.style.animation = `floatUp ${duration}s ease-in forwards`;
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), duration * 1000);
+}
+setInterval(createHeart, 3000);
+</script>
+
+</body>
+</html>
