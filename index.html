@@ -359,10 +359,107 @@
     z-index:2;
   }
 
+  /* ===== Answer Section ===== */
+  .answer-box{
+    max-width:600px;
+    margin:0 auto;
+    padding:40px 30px;
+    text-align:center;
+  }
+  .answer-box h2{
+    color:#d46a85;
+    font-size:1.8rem;
+    margin-bottom:15px;
+  }
+  .answer-box p.sub{
+    margin-bottom:30px;
+    font-size:1rem;
+    opacity:0.85;
+  }
+  .answer-buttons{
+    display:flex;
+    flex-wrap:wrap;
+    gap:15px;
+    justify-content:center;
+  }
+  .answer-textarea{
+    width:100%;
+    font-family:'Poppins',sans-serif;
+    font-size:1rem;
+    color:var(--text);
+    background:rgba(255,255,255,0.5);
+    border:1px solid var(--pink);
+    border-radius:16px;
+    padding:14px 16px;
+    resize:vertical;
+    outline:none;
+    margin-bottom:18px;
+    box-shadow:0 4px 15px rgba(248,187,208,0.3);
+    transition:all 0.3s ease;
+  }
+  .answer-textarea:focus{
+    box-shadow:0 4px 20px rgba(248,187,208,0.6);
+    background:rgba(255,255,255,0.7);
+  }
+  .answer-textarea::placeholder{
+    color:var(--text);
+    opacity:0.5;
+  }
+  .ans-btn{
+    font-family:'Poppins',sans-serif;
+    border:1px solid var(--pink);
+    background:rgba(255,255,255,0.5);
+    color:var(--text);
+    padding:14px 30px;
+    border-radius:50px;
+    font-size:1rem;
+    cursor:pointer;
+    box-shadow:0 4px 15px rgba(248,187,208,0.4);
+    transition:all 0.3s ease;
+    letter-spacing:0.5px;
+  }
+  .ans-btn:hover{
+    background:var(--pink);
+    color:#fff;
+    transform:translateY(-3px);
+    box-shadow:0 8px 22px rgba(248,187,208,0.6);
+  }
+  .ans-btn.selected{
+    background:var(--pink);
+    color:#fff;
+  }
+  .answer-result{
+    margin-top:30px;
+    font-size:1.15rem;
+    font-family:'Playfair Display',serif;
+    opacity:0;
+    max-height:0;
+    overflow:hidden;
+    transition:opacity 0.8s ease, max-height 0.8s ease;
+  }
+  .answer-result.show{
+    opacity:1;
+    max-height:300px;
+    padding-top:10px;
+  }
+  .answer-result .big-emoji{
+    font-size:3rem;
+    display:block;
+    margin-bottom:10px;
+  }
+  .answer-saved-note{
+    margin-top:15px;
+    font-size:0.8rem;
+    opacity:0.6;
+    font-style:italic;
+  }
+
   @media(max-width:600px){
     .hero h1{font-size:2.2rem;}
     .hero p{font-size:1rem;}
     .quote-text{font-size:1.1rem;}
+    .answer-buttons{flex-direction:column;align-items:center;}
+    .ans-btn{width:100%;max-width:260px;}
   }
 </style>
 </head>
@@ -390,19 +487,13 @@
 
   <section class="hero">
     <h1>To The One I Love 🌸</h1>
-    <p>Setiap detik bersamamu adalah kenangan yang ingin kusimpan selamanya.</p>
+    <p>Your Presence is always a blessing to me, and I can't help but wish you were mine.</p>
   </section>
 
   <section>
-    <h2 class="section-title">Our Beautiful Moments</h2>
+    <h2 class="section-title">The person I like</h2>
     <div class="slider-container glass">
       <div class="slider" id="slider">
-        <!-- ============================================
-             TAMBAH / EDIT FOTO + CAPTION DI SINI
-             Copy 1 blok <div class="slide">...</div> untuk
-             nambah foto baru, lalu ganti src & caption-nya.
-             Slide pertama wajib punya class "active".
-             ============================================ -->
         <div class="slide active">
           <img src="photo1.jpg" alt="moment 1">
           <div class="caption">Kadang senyumanmu membuat hariku lebih baik</div>
@@ -441,6 +532,21 @@
     <h2 class="section-title">Bible verse and words from my heart</h2>
     <div class="quote-box glass">
       <p class="quote-text active" id="quoteText">"Cinta sejati bukan tentang menjadi sempurna, tapi saling melengkapi setiap kekurangan."</p>
+    </div>
+  </section>
+
+  <!-- ===== Answer Section ===== -->
+  <section>
+    <div class="answer-box glass">
+      <h2>Jadi... gimana jawabanmu? 🥺</h2>
+      <p class="sub">Tulis aja apa yang ada di pikiranmu, sepanjang/sesingkat apapun gapapa.</p>
+      <textarea id="answerInput" class="answer-textarea" placeholder="Tulis jawabanmu di sini..." rows="5"></textarea>
+      <button id="sendAnswerBtn" class="ans-btn">Kirim jawaban 💌</button>
+      <div class="answer-result" id="answerResult">
+        <span class="big-emoji" id="resultEmoji">🥹💖</span>
+        <span id="resultText">Makasih ya udah mau jujur sama aku, apapun jawabanmu itu artinya banyak buat aku 💕</span>
+      </div>
+      <div class="answer-saved-note" id="savedNote"></div>
     </div>
   </section>
 
@@ -601,6 +707,36 @@ function createHeart(){
   setTimeout(() => heart.remove(), duration * 1000);
 }
 setInterval(createHeart, 3000);
+
+/* ===== Answer Section Logic ===== */
+const answerInput = document.getElementById('answerInput');
+const sendAnswerBtn = document.getElementById('sendAnswerBtn');
+const answerResult = document.getElementById('answerResult');
+const savedNote = document.getElementById('savedNote');
+
+sendAnswerBtn.addEventListener('click', async () => {
+  const message = answerInput.value.trim();
+  if(!message) return;
+
+  sendAnswerBtn.disabled = true;
+  sendAnswerBtn.textContent = 'Mengirim...';
+
+  try{
+    await fetch('https://formspree.io/f/maqzpvbj', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ message: message, timestamp: new Date().toISOString() })
+    });
+    savedNote.textContent = 'Jawabanmu udah terkirim 💌';
+  }catch(err){
+    savedNote.textContent = 'Gagal kirim, coba lagi ya';
+  }
+
+  answerResult.classList.add('show');
+  sendAnswerBtn.disabled = false;
+  sendAnswerBtn.textContent = 'Kirim lagi 💌';
+  answerInput.value = '';
+});
 </script>
 
 </body>
